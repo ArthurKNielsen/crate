@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Crate">
 <meta name="theme-color" content="#120f16">
 <title>Crate · swipe for songs</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -219,6 +222,27 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
 .seg.pl .lens{transform:translateX(calc(100% + 4px))}
 .seg button.on{background:none}
 #buildBtn.glass{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05))}
+/* settings + switches */
+.topr{display:flex;gap:8px;align-items:center}
+.ico.glass{color:var(--ink)}
+.sw{position:relative;width:52px;height:32px;flex:none;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);transition:background-color .25s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+.sw[aria-checked=true]{background:var(--hot);border-color:var(--hot)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.setrow{display:flex;align-items:center;gap:14px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:16px;width:100%;text-align:left}
+.setrow+.setrow{margin-top:8px}
+.setrow .tx{flex:1;line-height:1.3}
+.setrow .tx b{display:block;font-weight:600}
+.setrow .tx span{font-size:13px;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);margin:8px 2px 0}
+.tag.x.on{background:rgba(255,90,78,.16);color:#ffb3ab;border-color:rgba(255,90,78,.5)}
+.tag.x.on::before{content:"⊘";font-weight:700}
+.explore{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.explore button{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:6px 14px;min-height:36px;transition:background-color .25s,color .25s,transform .25s var(--spring)}
+.explore button:active{transform:scale(.94)}
+.explore button[aria-pressed=true]{background:rgba(255,90,78,.18);border-color:rgba(255,90,78,.45);color:#ffd2cc}
+.explore svg{width:16px;height:16px}
+.card .why.new{background:rgba(255,90,78,.28);border-color:rgba(255,90,78,.5)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -227,7 +251,7 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
 
 <!-- DISCOVER -->
 <main class="page" id="tDiscover">
-  <div class="top"><h1>crate<b>.</b></h1><button class="pill glass" id="buildBtn">Build a mix</button></div>
+  <div class="top"><h1>crate<b>.</b></h1><div class="topr"><button class="pill glass" id="buildBtn">Build a mix</button><button class="ico glass" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div></div>
   <div class="mix" id="mixCard"></div>
   <h2>Quick mixes</h2>
   <div class="shelf" id="shelf"></div>
@@ -265,7 +289,7 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
       <button class="round sm" id="bPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
       <button class="round yes" id="bYes" aria-label="Like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5c3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
     </div>
-    <div class="clip"><label><input type="checkbox" id="clip"> 20 sec clip</label></div>
+    <div class="explore"><button id="exploreBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Explore</button><button id="clipBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>20 sec clip</button></div>
   </div>
 </section>
 
@@ -289,6 +313,27 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
   <div class="sh"><h3>Add to playlist</h3><button class="pill" id="plSheetClose">Done</button></div>
   <form class="newform" id="plSheetNew"><input type="text" placeholder="New playlist name" maxlength="40"><button class="pill hot">Create</button></form>
   <div class="body" id="plSheetList"></div>
+</div></div>
+
+<!-- SETTINGS SHEET -->
+<div class="sheet-bg" id="setSheet"><div class="sheet" role="dialog" aria-label="Settings">
+  <div class="grab"></div>
+  <div class="sh"><h3>Settings</h3><button class="pill" id="setDone">Done</button></div>
+  <div class="body">
+    <h4>Discovery</h4>
+    <button class="setrow" id="exploreRow"><div class="tx"><b>Explore mode</b><span>Mixes in new stuff it thinks you'll like, but a bit different from your usual</span></div><span class="sw" id="exploreSw" role="switch" aria-checked="false"></span></button>
+    <h4>Hide languages</h4>
+    <div class="tags" id="langTags"></div>
+    <p class="hint">Deezer doesn't tag languages, so this is a best guess from song and album titles. Non-Latin scripts (Korean, Russian, Arabic…) are caught reliably.</p>
+    <h4>Hide versions</h4>
+    <div class="tags" id="verTags"></div>
+    <button class="setrow" id="explicitRow" style="margin-top:12px"><div class="tx"><b>Hide explicit songs</b><span>Skips tracks marked explicit</span></div><span class="sw" id="explicitSw" role="switch" aria-checked="false"></span></button>
+    <h4>Blocked artists</h4>
+    <input type="search" id="blockQ" placeholder="Search an artist to block…" autocomplete="off">
+    <div class="tags" id="blockSugg" style="margin-top:10px"></div>
+    <div class="tags" id="blockList" style="margin-top:10px"></div>
+    <p class="hint">Artists you skip twice get blocked automatically. Tap one to unblock.</p>
+  </div>
 </div></div>
 
 <div id="toast"></div>
@@ -342,9 +387,12 @@ const S={
   seen:new Set(load('seen',[])),
   banned:new Set(load('banned',[])),
   skips:load('skips',{}),
-  clip:load('clip',true)
+  clip:load('clip',true),
+  explore:load('explore',false),
+  ex:load('ex',{langs:[],vers:[],explicit:false}),
+  bannedNames:load('bannedNames',{})
 };
-const persist=()=>{save('mix',S.mix);save('learned',S.learned);save('liked',S.liked);save('playlists',S.playlists);
+const persist=()=>{save('explore',S.explore);save('ex',S.ex);save('bannedNames',S.bannedNames);save('mix',S.mix);save('learned',S.learned);save('liked',S.liked);save('playlists',S.playlists);
   save('seen',[...S.seen].slice(-3000));save('banned',[...S.banned]);save('skips',S.skips);save('clip',S.clip)};
 
 /* ---------- discover ---------- */
@@ -493,9 +541,36 @@ $('#tabD').onclick=()=>tab('d');$('#tabL').onclick=()=>{openPl=null;tab('l')};
 let MIX={name:'',src:[]};const RADIOS={};
 const GKEY={116:/rap|hip|grime/i,106:/electr|techno|house|edm|dubstep|minimal/i,113:/dance|edm|house/i,165:/r.?n.?b|r&b|r’n’b/i,169:/soul|funk|motown/i,197:/latin/i,173:/film|game|score|soundtrack/i};
 const queue=[];let cur=null,filling=false,gen=0;
-const slim=(t,why)=>({id:t.id,title:t.title_short||t.title,artist:t.artist.name,artistId:t.artist.id,cover:t.album&&(t.album.cover_xl||t.album.cover_big),thumb:t.album&&t.album.cover_medium,preview:t.preview,link:t.link,why});
+const LANGS=[
+  ['ko','Korean',/[\uac00-\ud7af\u1100-\u11ff]/],['ja','Japanese',/[\u3040-\u30ff]/],['zh','Chinese',/[\u4e00-\u9fff]/],
+  ['ru','Russian & Cyrillic',/[\u0400-\u04ff]/],['ar','Arabic',/[\u0600-\u06ff]/],['hi','Hindi',/[\u0900-\u097f]/],
+  ['th','Thai',/[\u0e00-\u0e7f]/],['el','Greek',/[\u0370-\u03ff]/],['he','Hebrew',/[\u0590-\u05ff]/],
+  ['es','Spanish',/[ñ¿¡]/,'que quiero corazón amor yo eres contigo noche baila mujer bebé mami papi perreo dime ella todo nada sin para los las una vida beso cómo qué',''],
+  ['fr','French',/[çœ]|\b[jlcdmtsnq]['’]/,'je les et pas est toi moi mon mes avec dans pour une des qui amour sans plus quand oui nuit être','la le tu te en'],
+  ['pt','Portuguese',/[ãõ]/,'não você meu minha eu sem pra coração saudade quero seu sua nós tão também','com'],
+  ['de','German',/ß/,'ich und nicht mein dich mich ein eine ist wir liebe nacht auf für zu','du der die das'],
+  ['it','Italian',/\b(perché|più)\b/,'che non sei il della amore sono ti gli del ciao cuore','per come vita notte'],
+  ['da','Danish & Nordic',/[æøå]/,'jeg ikke mig dig kærlighed aldrig altid hjem hvad hvor','og det er på til min med']
+].map(([k,n,re,strong,weak])=>({k,n,re,strong:new Set((strong||'').split(' ').filter(Boolean)),weak:new Set((weak||'').split(' ').filter(Boolean))}));
+const VERS=[['remix','Remixes',/\b(remix|rmx|mix\))|\bedit\)/i],['live','Live',/\blive\b|en vivo|ao vivo/i],['sped','Sped up & slowed',/sped|slowed|nightcore|reverb/i],
+  ['cover','Covers & karaoke',/cover|karaoke|tribute|originally performed|made famous/i],['instr','Instrumentals',/instrumental/i],['xmas','Christmas',/christmas|xmas|navidad|noël|weihnacht|\bjul\b/i]];
+function langHit(text,L){
+  if(L.re.test(text))return true;
+  if(!L.strong.size)return false;
+  let sc=0;for(const w of new Set(text.toLowerCase().split(/[^\p{L}']+/u))){if(L.strong.has(w))sc+=1;else if(L.weak.has(w))sc+=.5}
+  return sc>=1;
+}
+function passes(t){
+  const name=(t.title||'')+' '+(t.title_version||'')+' '+((t.album&&t.album.title)||'');
+  if(S.ex.explicit&&t.explicit_lyrics)return false;
+  for(const k of S.ex.vers){const v=VERS.find(x=>x[0]===k);if(v&&v[2].test(name))return false}
+  const txt=name+' '+(t.artist&&t.artist.name||'');
+  for(const k of S.ex.langs){const L=LANGS.find(x=>x.k===k);if(L&&langHit(txt,L))return false}
+  return true;
+}
+const slim=(t,why)=>({id:t.id,title:t.title_short||t.title,artist:t.artist.name,artistId:t.artist.id,cover:t.album&&(t.album.cover_xl||t.album.cover_big),thumb:t.album&&t.album.cover_medium,preview:t.preview,link:t.link,album:t.album&&t.album.title,explicit:!!t.explicit_lyrics,why});
 function addTracks(ts,why){let n=0;for(const t of ts){
-  if(!t||!t.preview||!t.artist||S.seen.has(t.id)||S.banned.has(t.artist.id)||queue.some(q=>q.id===t.id)||(cur&&cur.id===t.id))continue;
+  if(!t||!t.preview||!t.artist||S.seen.has(t.id)||S.banned.has(t.artist.id)||!passes(t)||queue.some(q=>q.id===t.id)||(cur&&cur.id===t.id))continue;
   queue.splice(Math.random()*(queue.length+1)|0,0,slim(t,why));n++}return n}
 async function pull(src){
   if(src.k==='chart'){const c=await dz('/chart/0/tracks?limit=100');return addTracks(shuffle(c.data||[]).slice(0,10),'Trending now')}
@@ -516,10 +591,27 @@ async function pull(src){
     n+=addTracks(shuffle(t.data||[]).slice(0,2),a.self?`More ${src.name}`:`Like ${src.name}`)}
   return n;
 }
+async function explore(){
+  // two steps away from artists you like: related-of-related, skipping the obvious ones
+  const base=[...S.learned.slice(-15),...S.mix.artists];
+  if(!base.length||Math.random()<.25){
+    const used=new Set(MIX.src.filter(x=>x.k==='vibe').map(x=>x.id));
+    const v=rand(VIBES.filter(x=>!used.has(x[0])));
+    const r=await dz(`/radio/${v[0]}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,2),'New for you')}
+  const a=rand(base);
+  const r1=await dz(`/artist/${a.id}/related?limit=25`);const near=r1.data||[];
+  const nearIds=new Set([a.id,...near.map(x=>x.id),...S.learned.map(x=>x.id)]);
+  const hop=rand(near.slice(5).length?near.slice(5):near);if(!hop)return 0;
+  const r2=await dz(`/artist/${hop.id}/related?limit=25`);
+  const far=shuffle((r2.data||[]).filter(x=>!nearIds.has(x.id)&&!S.banned.has(x.id))).slice(0,2);
+  let n=0;for(const x of far){const t=await dz(`/artist/${x.id}/top?limit=10`);n+=addTracks(shuffle(t.data||[]).slice(0,1),'New for you')}
+  return n;
+}
 async function fill(){
   if(filling||queue.length>=6)return;filling=true;const g=gen;
   let tries=0;
-  while(queue.length<10&&tries<6&&g===gen){tries++;
+  while(queue.length<10&&tries<9&&g===gen){tries++;
+    if(S.explore&&Math.random()<.35){try{await explore()}catch(e){console.warn('explore',e)}continue}
     const learned=S.learned.slice(-10).map(a=>({k:'learned',...a}));
     let src;
     if(MIX.forYou)src=learned.length?rand(learned):{k:'chart',id:0};
@@ -561,7 +653,7 @@ function cardHTML(t,cls){return `<div class="card ${cls}">
   <img class="cv" src="${esc(t.cover)}" alt="" draggable="false">
   <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
   <div class="tapplay"><span>Tap to play</span></div>
-  <div class="meta"><h3>${esc(t.title)}</h3><div class="ar">${esc(t.artist)}</div>${t.why?`<span class="why">${esc(t.why)}</span>`:''}<div class="prog"><i></i></div></div>
+  <div class="meta"><h3>${esc(t.title)}</h3><div class="ar">${esc(t.artist)}</div>${t.why?`<span class="why${t.why==='New for you'?' new':''}">${esc(t.why)}</span>`:''}<div class="prog"><i></i></div></div>
 </div>`}
 let promoted=false;
 function render(failed){
@@ -583,7 +675,7 @@ function decide(yes){
   S.seen.add(t.id);
   if(yes)like(t);
   else{S.skips[t.artistId]=(S.skips[t.artistId]||0)+1;
-    if(S.skips[t.artistId]>=2&&!S.mix.artists.some(s=>s.id===t.artistId)&&!S.learned.some(s=>s.id===t.artistId))S.banned.add(t.artistId)}
+    if(S.skips[t.artistId]>=2&&!S.mix.artists.some(s=>s.id===t.artistId)&&!S.learned.some(s=>s.id===t.artistId)){S.banned.add(t.artistId);S.bannedNames[t.artistId]=t.artist}}
   persist();
   cur=queue.shift()||null;
   play();
@@ -619,8 +711,37 @@ $('#deckAdd').onclick=()=>{if(!cur)return;like(cur);persist();addToPlaylist(S.li
 $('#bYes').onclick=()=>decide(true);
 $('#bNo').onclick=()=>decide(false);
 $('#bPlay').onclick=toggle;
-$('#clip').checked=S.clip;
-$('#clip').onchange=()=>{S.clip=$('#clip').checked;persist();if(S.clip&&audio.currentTime<CS)audio.currentTime=CS};
+function syncToggles(){$('#clipBtn').setAttribute('aria-pressed',S.clip);$('#exploreBtn').setAttribute('aria-pressed',S.explore);$('#exploreSw').setAttribute('aria-checked',S.explore);$('#explicitSw').setAttribute('aria-checked',S.ex.explicit)}
+$('#clipBtn').onclick=()=>{S.clip=!S.clip;persist();syncToggles();if(S.clip&&audio.currentTime<CS)audio.currentTime=CS};
+function setExplore(v){S.explore=v;persist();syncToggles();toast(v?'Explore on: expect some surprises':'Explore off');if(v&&$('#deck').classList.contains('open')){queue.length=Math.min(queue.length,2);fill()}}
+$('#exploreBtn').onclick=()=>setExplore(!S.explore);
+$('#exploreRow').onclick=()=>setExplore(!S.explore);
+$('#explicitRow').onclick=()=>{S.ex.explicit=!S.ex.explicit;persist();syncToggles();purge()};
+/* settings sheet */
+function purge(){for(let i=queue.length-1;i>=0;i--){const q=queue[i];
+  if(!passes({title:q.title,album:{title:q.album||''},artist:{name:q.artist},explicit_lyrics:q.explicit})||S.banned.has(q.artistId))queue.splice(i,1)}}
+function drawSettings(){
+  $('#langTags').innerHTML=LANGS.map(L=>`<button class="tag x${S.ex.langs.includes(L.k)?' on':''}" data-lang="${L.k}" aria-pressed="${S.ex.langs.includes(L.k)}">${esc(L.n)}</button>`).join('');
+  $('#verTags').innerHTML=VERS.map(([k,n])=>`<button class="tag x${S.ex.vers.includes(k)?' on':''}" data-ver="${k}" aria-pressed="${S.ex.vers.includes(k)}">${esc(n)}</button>`).join('');
+  const b=Object.entries(S.bannedNames);
+  $('#blockList').innerHTML=b.length?b.map(([id,n])=>`<button class="tag x on" data-unb="${esc(id)}">${esc(n)} ✕</button>`).join(''):'<span class="muted" style="font-size:14px">No blocked artists</span>';
+  syncToggles();
+}
+$('#setSheet').addEventListener('click',e=>{
+  const l=e.target.closest('[data-lang]'),v=e.target.closest('[data-ver]'),u=e.target.closest('[data-unb]'),bs=e.target.closest('[data-blk]');
+  if(l){const k=l.dataset.lang;S.ex.langs=S.ex.langs.includes(k)?S.ex.langs.filter(x=>x!==k):[...S.ex.langs,k]}
+  if(v){const k=v.dataset.ver;S.ex.vers=S.ex.vers.includes(k)?S.ex.vers.filter(x=>x!==k):[...S.ex.vers,k]}
+  if(u){const id=+u.dataset.unb;S.banned.delete(id);delete S.bannedNames[id];delete S.skips[id];toast('Unblocked')}
+  if(bs){const id=+bs.dataset.blk;S.banned.add(id);S.bannedNames[id]=bs.dataset.name;$('#blockQ').value='';$('#blockSugg').innerHTML='';toast(`Blocked ${bs.dataset.name}`)}
+  if(l||v||u||bs){persist();purge();drawSettings()}
+});
+let bT;
+$('#blockQ').oninput=()=>{clearTimeout(bT);const v=$('#blockQ').value.trim();if(!v){$('#blockSugg').innerHTML='';return}
+  bT=setTimeout(async()=>{try{const r=await dz('/search/artist?limit=5&q='+encodeURIComponent(v));
+    $('#blockSugg').innerHTML=(r.data||[]).map(a=>`<button class="tag" data-blk="${esc(a.id)}" data-name="${esc(a.name)}"><img src="${esc(a.picture_medium)}" alt="">⊘ ${esc(a.name)}</button>`).join('')}catch(e){toast('Couldn’t reach Deezer')}},300)};
+$('#setBtn').onclick=()=>{drawSettings();openSheet('#setSheet')};
+$('#setDone').onclick=closeSheets;
+syncToggles();
 document.addEventListener('keydown',e=>{
   if(!$('#deck').classList.contains('open')||document.querySelector('.sheet-bg.open')||e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight')decide(true);else if(e.key==='ArrowLeft')decide(false);else if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='Escape')closeDeck();
