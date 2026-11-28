@@ -264,7 +264,7 @@ $('#go').onclick=()=>{if(!picks()){toast('Pick a genre, vibe or artist first');r
 $('#surprise').onclick=()=>startDeck(true);
 
 /* ---------- recommendation engine ---------- */
-let surprise=false;
+let surprise=false;const RADIOS={};
 const queue=[];let cur=null,filling=false;
 const vibeName=id=>(VIBES.find(v=>v[1]===id)||['Vibe'])[0];
 const slim=(t,why)=>({id:t.id,title:t.title_short||t.title,artist:t.artist.name,artistId:t.artist.id,cover:t.album&&(t.album.cover_xl||t.album.cover_big),thumb:t.album&&t.album.cover_medium,preview:t.preview,link:t.link,why});
@@ -280,9 +280,10 @@ async function pull(src){
   if(src.k==='chart'){const c=await dz('/chart/0/tracks?limit=100');return addTracks(shuffle(c.data||[]).slice(0,10),'Trending now')}
   if(src.k==='vibe'){const r=await dz(`/radio/${src.id}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,6),src.name)}
   if(src.k==='genre'){
-    if(Math.random()<.4){const c=await dz(`/chart/${src.id}/tracks?limit=100`);return addTracks(shuffle(c.data||[]).slice(0,4),src.name)}
-    const a=await dz(`/genre/${src.id}/artists`);const arts=shuffle((a.data||[]).filter(x=>!S.banned.has(x.id))).slice(0,2);let n=0;
-    for(const x of arts){const t=await dz(`/artist/${x.id}/top?limit=15`);n+=addTracks(shuffle(t.data||[]).slice(0,2),src.name)}return n;
+    // genre radios are the most on-genre source; genre charts add popular picks
+    if(!(src.id in RADIOS)){try{const r=await dz(`/genre/${src.id}/radios`);RADIOS[src.id]=(r.data||[]).map(x=>x.id)}catch(e){RADIOS[src.id]=[]}}
+    if(RADIOS[src.id].length&&Math.random()<.65){const r=await dz(`/radio/${rand(RADIOS[src.id])}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,5),src.name)}
+    const c=await dz(`/chart/${src.id}/tracks?limit=100`);return addTracks(shuffle(c.data||[]).slice(0,4),src.name);
   }
   // artist: mostly similar artists, sometimes the artist itself
   const rel=await dz(`/artist/${src.id}/related?limit=25`);
