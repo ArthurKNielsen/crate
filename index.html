@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crate">
+<meta name="theme-color" content="#120f16">
+<title>Crate · swipe for songs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: late-night record shop, playful but clean
+   IDEA: flipping through a crate of vinyl, one sleeve at a time
+   PICTURE: the album sleeve card, huge, with the room tinted by its cover
+   COLOUR and TYPE: ink #120f16, cream #f4efe6, coral #ff5a4e accent; Unbounded + Inter
+   LAYOUT: top bar, card fills the middle, three round buttons at the thumb */
+:root{--bg:#120f16;--ink:#f4efe6;--mute:#a59fae;--card:#1d1923;--line:#2e2836;--hot:#ff5a4e;--ok:#3ddc97;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#glow{position:fixed;inset:-20%;background-size:cover;background-position:center;filter:blur(60px) saturate(1.4);opacity:.45;transition:background-image .4s;z-index:0}
+#glow::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,15,22,.4),rgba(18,15,22,.92))}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(var(--st) + 12px) 16px calc(var(--sb) + 16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font:800 22px/1 Unbounded,sans-serif;letter-spacing:-.02em}
+.logo b{color:var(--hot)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.pill{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.pill:focus-visible,.round:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.count{background:var(--hot);color:#fff;border-radius:99px;padding:1px 8px;font-size:13px}
+/* start screen */
+#start{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:8vh}
+#start h1{font:800 clamp(32px,9vw,46px)/1.05 Unbounded,sans-serif;margin:0;letter-spacing:-.03em;text-wrap:balance}
+#start p{color:var(--mute);margin:0;max-width:34em}
+.field{position:relative}
+input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:52px}
+#sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;z-index:5;display:none}
+#sugg button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left;min-height:52px}
+#sugg button:hover,#sugg button:focus-visible{background:rgba(255,255,255,.06);outline:none}
+#sugg img,.chip img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:4px 6px 4px 4px;font-size:14px;font-weight:500}
+.chip img{width:28px;height:28px}
+.chip button{width:28px;height:28px;border-radius:50%;color:var(--mute)}
+.go{background:var(--hot);color:#fff;border-radius:16px;min-height:56px;font:800 17px Unbounded,sans-serif;width:100%}
+.go:disabled{opacity:.4}
+.alt{color:var(--mute);text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:15px}
+/* deck */
+#deck{flex:1;display:none;flex-direction:column;gap:14px;padding-top:14px}
+#stack{position:relative;flex:1;min-height:0}
+.card{position:absolute;inset:0;margin:auto;max-height:100%;aspect-ratio:3/4;max-width:100%;border-radius:24px;overflow:hidden;background:var(--card);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
+.card.back{transform:scale(.94) translateY(14px);filter:brightness(.6)}
+.card img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card .meta{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 18px;background:linear-gradient(transparent,rgba(10,8,12,.92) 55%)}
+.card h2{font:800 clamp(22px,6vw,28px)/1.1 Unbounded,sans-serif;margin:0 0 4px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.card .ar{color:#ddd6e4;font-weight:500}
+.card .why{color:var(--mute);font-size:13px;margin-top:2px}
+.bar{height:4px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px}
+.stamp{position:absolute;top:26px;font:800 28px Unbounded,sans-serif;padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;pointer-events:none}
+.stamp.y{left:22px;color:var(--ok);transform:rotate(-14deg)}
+.stamp.n{right:22px;color:var(--hot);transform:rotate(14deg)}
+.tapplay{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35)}
+.tapplay span{background:var(--ink);color:var(--bg);border-radius:99px;padding:12px 22px;font-weight:600}
+.paused .tapplay{display:grid}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:22px}
+.round{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);transition:transform .12s}
+.round:active{transform:scale(.92)}
+.round.sm{width:50px;height:50px}
+.round svg{width:28px;height:28px}
+.round.sm svg{width:22px;height:22px}
+.round.no{color:var(--hot)}.round.yes{color:var(--ok)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.spin{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--hot);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.opts{display:flex;justify-content:center;gap:10px;font-size:14px;color:var(--mute)}
+.opts label{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+/* liked drawer */
+#drawer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:none}
+#drawer.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;max-width:560px;margin:0 auto;background:#1a1620;border-radius:24px 24px 0 0;display:flex;flex-direction:column;padding:16px 16px calc(var(--sb) + 16px)}
+.sheet h3{font:800 20px Unbounded,sans-serif;margin:4px 0 0}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sheet .acts .pill{font-size:14px;padding:8px 14px}
+#list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--line);flex:none}
+.row .tx{flex:1;line-height:1.3}
+.row .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tx span{color:var(--mute);font-size:14px}
+.row button,.row a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute);flex:none}
+.row button.on{color:var(--hot)}
+.row svg{width:20px;height:20px}
+.note{color:var(--mute);font-size:13px;text-align:center;padding:24px 0}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 110px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div class="app">
+  <header>
+    <div class="logo">crate<b>.</b></div>
+    <button class="pill" id="openLiked">Liked <span class="count" id="likedN">0</span></button>
+  </header>
+
+  <section id="start">
+    <h1>Swipe your way to new music.</h1>
+    <p>Pick a few artists you already like. Swipe right on songs you vibe with and the picks get better every time.</p>
+    <div class="field">
+      <input id="q" type="search" placeholder="Search an artist…" autocomplete="off" enterkeyhint="search">
+      <div id="sugg"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <button class="go" id="go" disabled>Start digging</button>
+    <button class="alt" id="surprise">Nah, just surprise me</button>
+  </section>
+
+  <section id="deck">
+    <div id="stack"></div>
+    <div class="ctrls">
+      <button class="round no" id="bNo" aria-label="Skip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="round sm" id="bPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button class="round yes" id="bYes" aria-label="Like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5c3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="clip" style="width:18px;height:18px;min-height:0"> 20 sec clip</label>
+      <button class="alt" id="restart" style="min-height:36px">Change artists</button>
+    </div>
+  </section>
+</div>
+
+<div id="drawer">
+  <div class="sheet" role="dialog" aria-label="Liked songs">
+    <div class="top"><h3>Liked songs</h3><button class="pill" id="closeLiked">Done</button></div>
+    <div class="acts">
+      <button class="pill" id="copyAll">Copy list</button>
+      <button class="pill" id="clearAll">Clear all</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=(k,d)=>{try{const v=localStorage.getItem('crate_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('crate_'+k,JSON.stringify(v))}catch(e){}};
+
+/* Deezer via JSONP (their API has no CORS headers) */
+let jn=0;
+function dz(path){return new Promise((res,rej)=>{
+  const cb='__dz'+(jn++),s=document.createElement('script');
+  const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};
+  const t=setTimeout(()=>{clean();rej(new Error('timeout'))},12000);
+  window[cb]=d=>{clean();d&&d.error?rej(new Error(d.error.message||'api')):res(d)};
+  s.onerror=()=>{clean();rej(new Error('network'))};
+  s.src='https://api.deezer.com'+path+(path.includes('?')?'&':'?')+'output=jsonp&callback='+cb;
+  document.body.appendChild(s);
+})}
+
+const S={
+  seeds:load('seeds',[]),           // [{id,name,pic}]
+  liked:load('liked',[]),
+  seen:new Set(load('seen',[])),
+  banned:new Set(load('banned',[])),
+  skips:load('skips',{}),
+  clip:load('clip',true)
+};
+const persist=()=>{save('seeds',S.seeds);save('liked',S.liked);save('seen',[...S.seen].slice(-3000));save('banned',[...S.banned]);save('skips',S.skips);save('clip',S.clip)};
+
+/* ---------- start screen ---------- */
+let picks=[],sT;
+function drawChips(){
+  $('#chips').innerHTML=picks.map((a,i)=>`<span class="chip"><img src="${esc(a.pic)}" alt="">${esc(a.name)}<button data-i="${i}" aria-label="Remove ${esc(a.name)}">✕</button></span>`).join('');
+  $('#go').disabled=!picks.length;
+}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){picks.splice(+b.dataset.i,1);drawChips()}};
+$('#q').oninput=()=>{clearTimeout(sT);const v=$('#q').value.trim();if(!v){$('#sugg').style.display='none';return}
+  sT=setTimeout(async()=>{try{const r=await dz('/search/artist?limit=5&q='+encodeURIComponent(v));
+    const list=r.data||[];$('#sugg').innerHTML=list.map(a=>`<button data-id="${esc(a.id)}" data-name="${esc(a.name)}" data-pic="${esc(a.picture_medium)}"><img src="${esc(a.picture_medium)}" alt=""><span>${esc(a.name)}<br><small style="color:var(--mute)">${esc((a.nb_fan||0).toLocaleString())} fans</small></span></button>`).join('');
+    $('#sugg').style.display=list.length?'block':'none'}catch(e){toast('Couldn’t reach Deezer')}},300)};
+$('#sugg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(!picks.some(p=>p.id==b.dataset.id)&&picks.length<8)picks.push({id:+b.dataset.id,name:b.dataset.name,pic:b.dataset.pic});
+  $('#q').value='';$('#sugg').style.display='none';drawChips();$('#q').focus()};
+$('#go').onclick=()=>{S.seeds=picks.slice();persist();startDeck()};
+$('#surprise').onclick=()=>{S.seeds=[];persist();startDeck()};
+$('#restart').onclick=()=>{audio.pause();queue.length=0;cur=null;picks=S.seeds.slice();drawChips();$('#deck').style.display='none';$('#start').style.display='flex'};
+
+/* ---------- recommendation queue ---------- */
+const queue=[];let cur=null,filling=false;
+const slim=(t,why)=>({id:t.id,title:t.title_short||t.title,artist:t.artist.name,artistId:t.artist.id,cover:t.album&&(t.album.cover_xl||t.album.cover_big),thumb:t.album&&t.album.cover_medium,preview:t.preview,link:t.link,why});
+function addTracks(ts,why){for(const t of ts){
+  if(!t||!t.preview||!t.artist||S.seen.has(t.id)||S.banned.has(t.artist.id)||queue.some(q=>q.id===t.id)||(cur&&cur.id===t.id))continue;
+  queue.push(slim(t,why))}}
+function pickSeed(){const s=S.seeds;if(!s.length)return null;
+  const recent=s.slice(-6);return Math.random()<.7?recent[Math.random()*recent.length|0]:s[Math.random()*s.length|0]}
+async function fill(){
+  if(filling||queue.length>=6)return;filling=true;
+  let tries=0;
+  while(queue.length<10&&tries<5){tries++;
+    try{
+      const seed=pickSeed();
+      if(!seed){const c=await dz('/chart/0/tracks?limit=100');addTracks(shuffle(c.data||[]).slice(0,12),'Trending on Deezer');continue}
+      const rel=await dz(`/artist/${seed.id}/related?limit=25`);
+      const arts=shuffle((rel.data||[]).filter(a=>!S.banned.has(a.id))).slice(0,3);
+      if(Math.random()<.2)arts.push({id:seed.id,name:seed.name,self:true});
+      for(const a of arts){
+        const t=await dz(`/artist/${a.id}/top?limit=15`);
+        addTracks(shuffle(t.data||[]).slice(0,2),a.self?`More from ${seed.name}`:`Because you like ${seed.name}`);
+      }
+    }catch(e){console.warn(e)}
+  }
+  filling=false;
+  if(!cur&&queue.length){cur=queue.shift();render();play()}
+  else if(!cur)render();
+}
+
+/* ---------- audio ---------- */
+const audio=new Audio();audio.preload='auto';audio.loop=true;
+const CS=5,CE=25;
+audio.addEventListener('loadedmetadata',()=>{if(S.clip&&audio.duration>CE)audio.currentTime=CS});
+audio.addEventListener('timeupdate',()=>{
+  const d=audio.duration||30,clip=S.clip&&d>CE;
+  if(clip&&audio.currentTime>=CE)audio.currentTime=CS;
+  const p=clip?(audio.currentTime-CS)/(CE-CS):audio.currentTime/d;
+  const i=document.querySelector('.card.front .bar i');if(i)i.style.width=Math.max(0,Math.min(1,p))*100+'%';
+});
+audio.addEventListener('play',syncPlay);audio.addEventListener('pause',syncPlay);
+function syncPlay(){
+  const f=document.querySelector('.card.front');if(f)f.classList.toggle('paused',audio.paused);
+  $('#playIco').innerHTML=audio.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+}
+function play(){if(!cur)return;
+  if(audio.dataset.id!=String(cur.id)){audio.src=cur.preview;audio.dataset.id=cur.id}
+  audio.play().catch(()=>syncPlay());
+}
+function toggle(){if(!cur)return;audio.paused?play():audio.pause()}
+audio.addEventListener('error',async()=>{ // signed preview links expire: refresh once
+  if(!cur||cur._retried)return;cur._retried=true;
+  try{const t=await dz('/track/'+cur.id);if(t.preview){cur.preview=t.preview;audio.dataset.id='';play()}}catch(e){}
+});
+
+/* ---------- deck ---------- */
+function cardHTML(t,cls){return `<div class="card ${cls}">
+  <img class="cv" src="${esc(t.cover)}" alt="" draggable="false">
+  <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
+  <div class="tapplay"><span>Tap to play</span></div>
+  <div class="meta"><h2>${esc(t.title)}</h2><div class="ar">${esc(t.artist)}</div><div class="why">${esc(t.why||'')}</div><div class="bar"><i></i></div></div>
+</div>`}
+function render(){
+  const st=$('#stack');
+  if(!cur){st.innerHTML=`<div class="empty"><div><div class="spin"></div>Digging through the crates…</div></div>`;return}
+  st.innerHTML=(queue[0]?cardHTML(queue[0],'back'):'')+cardHTML(cur,'front');
+  $('#glow').style.backgroundImage=cur.cover?`url("${cur.cover.replace(/"/g,'')}")`:'none';
+  bindDrag(st.querySelector('.card.front'));syncPlay();
+}
+function decide(like){
+  if(!cur)return;const t=cur,card=document.querySelector('.card.front');
+  S.seen.add(t.id);
+  if(like){
+    if(!S.liked.some(l=>l.id===t.id))S.liked.unshift({...t,at:Date.now()});
+    S.seeds=S.seeds.filter(s=>s.id!==t.artistId);S.seeds.push({id:t.artistId,name:t.artist});
+    if(S.seeds.length>40)S.seeds.shift();
+    delete S.skips[t.artistId];
+  }else{
+    S.skips[t.artistId]=(S.skips[t.artistId]||0)+1;
+    if(S.skips[t.artistId]>=2&&!S.seeds.some(s=>s.id===t.artistId))S.banned.add(t.artistId);
+  }
+  persist();updateCount();
+  cur=queue.shift()||null;
+  play(); // inside the gesture so iPhone allows autoplay
+  if(card){card.style.transition='transform .28s ease-in,opacity .28s';card.style.transform=`translateX(${like?150:-150}%) rotate(${like?24:-24}deg)`;card.style.opacity='0'}
+  setTimeout(render,card?240:0);
+  fill();
+}
+function bindDrag(card){
+  if(!card)return;let sx=0,sy=0,dx=0,on=false;
+  const y=card.querySelector('.stamp.y'),n=card.querySelector('.stamp.n');
+  card.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;dx=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
+  card.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-sx;const dy=(e.clientY-sy)*.25;
+    card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
+    y.style.opacity=Math.max(0,Math.min(1,dx/90));n.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  const end=()=>{if(!on)return;on=false;
+    if(Math.abs(dx)>95){decide(dx>0);return}
+    card.style.transition='transform .25s';card.style.transform='';y.style.opacity=0;n.style.opacity=0;
+    if(Math.abs(dx)<6)toggle()};
+  card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+}
+$('#bYes').onclick=()=>decide(true);
+$('#bNo').onclick=()=>decide(false);
+$('#bPlay').onclick=toggle;
+$('#clip').checked=S.clip;
+$('#clip').onchange=()=>{S.clip=$('#clip').checked;persist();if(S.clip&&audio.currentTime<CS)audio.currentTime=CS};
+document.addEventListener('keydown',e=>{
+  if($('#deck').style.display!=='flex'||$('#drawer').classList.contains('open')||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight')decide(true);else if(e.key==='ArrowLeft')decide(false);else if(e.key===' '){e.preventDefault();toggle()}
+});
+function startDeck(){
+  $('#start').style.display='none';$('#deck').style.display='flex';
+  cur=null;queue.length=0;render();fill();
+}
+
+/* ---------- liked drawer ---------- */
+function updateCount(){$('#likedN').textContent=S.liked.length}
+let rowAudio=null;
+function drawList(){
+  $('#list').innerHTML=S.liked.length?S.liked.map((t,i)=>`<div class="row">
+    <img src="${esc(t.thumb||t.cover)}" alt="">
+    <div class="tx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
+    <button data-p="${i}" aria-label="Play preview"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    <a href="${esc(t.link)}" target="_blank" rel="noopener" aria-label="Open on Deezer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></a>
+    <button data-x="${i}" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`).join(''):`<div class="note">Nothing yet. Swipe right on a song to save it here.</div>`;
+  if(S.liked.length)$('#list').insertAdjacentHTML('beforeend','<div class="note">Tip: hit “Copy list” and search the songs in YouSee Musik.</div>');
+}
+$('#list').onclick=async e=>{
+  const p=e.target.closest('[data-p]'),x=e.target.closest('[data-x]');
+  if(x){S.liked.splice(+x.dataset.x,1);persist();updateCount();drawList();return}
+  if(p){const t=S.liked[+p.dataset.p];audio.pause();
+    if(rowAudio&&rowAudio.dataset.id==t.id&&!rowAudio.paused){rowAudio.pause();return}
+    rowAudio&&rowAudio.pause();rowAudio=new Audio(t.preview);rowAudio.dataset.id=t.id;
+    rowAudio.onerror=async()=>{try{const f=await dz('/track/'+t.id);if(f.preview){t.preview=f.preview;persist();rowAudio.src=f.preview;rowAudio.play()}}catch(e){}};
+    rowAudio.play().catch(()=>{})}
+};
+$('#openLiked').onclick=()=>{drawList();$('#drawer').classList.add('open')};
+const closeD=()=>{$('#drawer').classList.remove('open');rowAudio&&rowAudio.pause()};
+$('#closeLiked').onclick=closeD;
+$('#drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
+$('#copyAll').onclick=async()=>{const txt=S.liked.map(t=>`${t.title} – ${t.artist}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Copied '+S.liked.length+' songs')}catch(e){toast('Copy blocked by browser')}};
+let clearArm=0;
+$('#clearAll').onclick=()=>{if(Date.now()-clearArm<2500){S.liked=[];persist();updateCount();drawList();toast('Cleared');clearArm=0}else{clearArm=Date.now();toast('Tap again to clear all')}};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)}
+
+/* boot */
+updateCount();picks=S.seeds.filter(s=>s.pic).slice(-8);drawChips();
+}
+</script>
+</body>
+</html>
