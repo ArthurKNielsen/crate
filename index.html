@@ -265,7 +265,7 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body class="lock">
 <div id="splash" role="status" aria-label="Loading Crate"><div class="in"><div class="disc"><svg viewBox="78 78 356 356" aria-hidden="true"><defs><radialGradient id="Rs" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#151218"/><stop offset="1" stop-color="#08070a"/></radialGradient><linearGradient id="Ls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#e8443a"/></linearGradient><clipPath id="Cs"><circle cx="256" cy="256" r="178"/></clipPath></defs><circle cx="256" cy="256" r="178" fill="url(#Rs)"/><g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"><circle cx="256" cy="256" r="164"/><circle cx="256" cy="256" r="150"/><circle cx="256" cy="256" r="137"/><circle cx="256" cy="256" r="124"/><circle cx="256" cy="256" r="111"/><circle cx="256" cy="256" r="98"/><circle cx="256" cy="256" r="86"/></g><g clip-path="url(#Cs)"><path d="M256 256 L60 40 L190 20 Z" fill="#fff" fill-opacity=".07"/><path d="M256 256 L452 472 L322 492 Z" fill="#fff" fill-opacity=".045"/></g><circle cx="256" cy="256" r="177" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/><circle cx="256" cy="256" r="70" fill="url(#Ls)"/><circle cx="256" cy="256" r="58" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><circle cx="256" cy="256" r="11" fill="#0e0b11"/></svg></div><div class="wm">crate<b>.</b></div><div class="bar"><i></i></div></div></div>
 <div id="amb"></div>
 
@@ -797,7 +797,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
     try{['genres','vibes','artists','seeds'].forEach(k=>localStorage.removeItem('crate_'+k))}catch(e){}persist()}})();
 
 tab('d');
-{const t0=performance.now();const done=()=>{const sp=$('#splash');if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};
+{const t0=performance.now();const done=()=>{const sp=$('#splash');if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');if(!$('#deck').classList.contains('open')&&!document.querySelector('.sheet-bg.open'))document.body.classList.remove('lock');setTimeout(()=>sp.remove(),600)};
  const ready=Promise.all([document.fonts?document.fonts.ready:0,new Promise(r=>addEventListener('load',r,{once:true}))]);
  ready.then(()=>setTimeout(done,Math.max(0,900-(performance.now()-t0))));setTimeout(done,3500)}
 }
