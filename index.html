@@ -571,7 +571,8 @@ const LANGS=[
   ['pt','Portuguese',/[ãõ]/,'não você meu minha eu sem pra coração saudade quero seu sua nós tão também','com'],
   ['de','German',/ß/,'ich und nicht mein dich mich ein eine ist wir liebe nacht auf für zu','du der die das'],
   ['it','Italian',/\b(perché|più)\b/,'che non sei il della amore sono ti gli del ciao cuore','per come vita notte'],
-  ['da','Danish & Nordic',/[æøå]/,'jeg ikke mig dig kærlighed aldrig altid hjem hvad hvor','og det er på til min med']
+  ['da','Danish',/[æø]/,'jeg ikke mig dig kærlighed aldrig altid hjem hvad hvor hvorfor også bare nogen noget sammen hjerte lille tilbage kæreste skat stjerne vinter sommer drømme ingen elsker kommer bliver aften morgen','og det er på til min med vi af den'],
+  ['sv','Swedish & Norwegian',/[å]|\b(inte|och|jag|ikkje|kjærlighet)\b/,'inte och jag mig dig kärlek aldrig alltid hem vad ikkje kjærlighet','det är på till min med']
 ].map(([k,n,re,strong,weak])=>({k,n,re,strong:new Set((strong||'').split(' ').filter(Boolean)),weak:new Set((weak||'').split(' ').filter(Boolean))}));
 const VERS=[['remix','Remixes',/\b(remix|rmx|mix\))|\bedit\)/i],['live','Live',/\blive\b|en vivo|ao vivo/i],['sped','Sped up & slowed',/sped|slowed|nightcore|reverb/i],
   ['cover','Covers & karaoke',/cover|karaoke|tribute|originally performed|made famous/i],['instr','Instrumentals',/instrumental/i],['xmas','Christmas',/christmas|xmas|navidad|noël|weihnacht|\bjul\b/i]];
