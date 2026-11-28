@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#120f16"/><circle cx="32" cy="32" r="22" fill="#ff5a4e"/><g fill="none" stroke="#d63e34" stroke-width="1.2"><circle cx="32" cy="32" r="18.9"/><circle cx="32" cy="32" r="15.8"/><circle cx="32" cy="32" r="12.8"/></g><circle cx="32" cy="32" r="8.8" fill="#f4efe6"/><circle cx="32" cy="32" r="2.2" fill="#120f16"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#211b27"/><stop offset="1" stop-color="#0e0b11"/></linearGradient>
+    <radialGradient id="rec" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#151218"/><stop offset="1" stop-color="#08070a"/></radialGradient>
+    <linearGradient id="lab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#e8443a"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+    <clipPath id="rc"><circle cx="256" cy="256" r="178"/></clipPath>
+    <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".28"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="268" r="230" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="178" fill="url(#rec)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2">
+    <circle cx="256" cy="256" r="164"/><circle cx="256" cy="256" r="150"/><circle cx="256" cy="256" r="137"/>
+    <circle cx="256" cy="256" r="124"/><circle cx="256" cy="256" r="111"/><circle cx="256" cy="256" r="98"/><circle cx="256" cy="256" r="86"/>
+  </g>
+  <g clip-path="url(#rc)"><path d="M256 256 L60 40 L190 20 Z" fill="#fff" fill-opacity=".07"/><path d="M256 256 L452 472 L322 492 Z" fill="#fff" fill-opacity=".045"/></g>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="url(#sheen)" stroke-width="3"/>
+  <circle cx="256" cy="256" r="70" fill="url(#lab)"/>
+  <circle cx="256" cy="256" r="58" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="256" cy="256" r="11" fill="#0e0b11"/>
+</svg>
