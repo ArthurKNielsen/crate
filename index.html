@@ -428,6 +428,7 @@ $('#tabD').onclick=()=>tab('d');$('#tabL').onclick=()=>{openPl=null;tab('l')};
 
 /* ---------- recommendation engine ---------- */
 let MIX={name:'',src:[]};const RADIOS={};
+const GKEY={116:/rap|hip|grime/i,106:/electr|techno|house|edm|dubstep|minimal/i,113:/dance|edm|house/i,165:/r.?n.?b|r&b|r’n’b/i,169:/soul|funk|motown/i,197:/latin/i,173:/film|game|score|soundtrack/i};
 const queue=[];let cur=null,filling=false,gen=0;
 const slim=(t,why)=>({id:t.id,title:t.title_short||t.title,artist:t.artist.name,artistId:t.artist.id,cover:t.album&&(t.album.cover_xl||t.album.cover_big),thumb:t.album&&t.album.cover_medium,preview:t.preview,link:t.link,why});
 function addTracks(ts,why){let n=0;for(const t of ts){
@@ -437,8 +438,12 @@ async function pull(src){
   if(src.k==='chart'){const c=await dz('/chart/0/tracks?limit=100');return addTracks(shuffle(c.data||[]).slice(0,10),'Trending now')}
   if(src.k==='vibe'){const r=await dz(`/radio/${src.id}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,6),src.name)}
   if(src.k==='genre'){
-    if(!(src.id in RADIOS)){try{const r=await dz(`/genre/${src.id}/radios`);RADIOS[src.id]=(r.data||[]).map(x=>x.id)}catch(e){RADIOS[src.id]=[]}}
-    if(RADIOS[src.id].length&&Math.random()<.65){const r=await dz(`/radio/${rand(RADIOS[src.id])}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,5),src.name)}
+    if(!(src.id in RADIOS)){try{const r=await dz(`/genre/${src.id}/radios`);
+      // Deezer mixes mood stations (Summer Afternoon etc.) into genre lists: keep only on-genre ones
+      const key=GKEY[src.id]||new RegExp(src.name.split(/[\s/&]/)[0],'i');
+      const all=r.data||[],on=all.filter(x=>key.test(x.title||''));
+      RADIOS[src.id]=(on.length?on:all).map(x=>x.id)}catch(e){RADIOS[src.id]=[]}}
+    if(RADIOS[src.id].length&&Math.random()<.8){const r=await dz(`/radio/${rand(RADIOS[src.id])}/tracks?limit=40`);return addTracks(shuffle(r.data||[]).slice(0,5),src.name)}
     const c=await dz(`/chart/${src.id}/tracks?limit=100`);return addTracks(shuffle(c.data||[]).slice(0,4),src.name);
   }
   const rel=await dz(`/artist/${src.id}/related?limit=25`);
