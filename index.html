@@ -280,6 +280,17 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
 @keyframes spin{to{transform:rotate(360deg)}}
 .vload svg{width:100%;height:100%;display:block;animation:spin 1.4s linear infinite}
 .vload{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;box-shadow:0 14px 36px -14px rgba(255,90,78,.5)}
+/* seek slider */
+.seek{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute);padding:0 4px}
+.seek span{width:32px;flex:none}.seek span:last-child{text-align:right}
+#seekR{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:none;margin:0;touch-action:none;--p:0%}
+#seekR::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--ink) var(--p),rgba(255,255,255,.16) var(--p))}
+#seekR::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--ink) var(--p),rgba(255,255,255,.16) var(--p))}
+#seekR::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:transform .2s var(--spring)}
+#seekR::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#seekR:active::-webkit-slider-thumb{transform:scale(1.35)}
+#seekR .clipmark{display:none}
+.card .prog{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -324,6 +335,7 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;color:
       <button class="ico" id="deckAdd" aria-label="Add to playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7M18 14v7M14.5 17.5h7"/></svg></button>
     </div>
     <div id="stack"></div>
+    <div class="seek"><span id="tCur">0:00</span><input type="range" id="seekR" min="0" max="30" step="0.05" value="0" aria-label="Seek"><span id="tDur">0:30</span></div>
     <div class="ctrls">
       <button class="round no" id="bNo" aria-label="Skip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button class="round sm" id="bPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
@@ -685,17 +697,32 @@ const CS=5,CE=25;
 audio.addEventListener('loadedmetadata',()=>{if(S.clip&&audio.duration>CE)audio.currentTime=CS});
 audio.addEventListener('timeupdate',()=>{
   const d=audio.duration||30,clip=S.clip&&d>CE;
-  if(clip&&audio.currentTime>=CE)audio.currentTime=CS;
+  if(clip&&!audio._free&&audio.currentTime>=CE)audio.currentTime=CS;
+  syncSeek();
   const p=clip?(audio.currentTime-CS)/(CE-CS):audio.currentTime/d;
   const i=document.querySelector('.card.front .prog i');if(i)i.style.width=Math.max(0,Math.min(1,p))*100+'%';
 });
 audio.addEventListener('play',syncPlay);audio.addEventListener('pause',syncPlay);
+const fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+let seeking=false;
+function syncSeek(reset){const r=$('#seekR');if(!r||seeking)return;
+  const d=isFinite(audio.duration)&&audio.duration>0?audio.duration:30,t=reset?0:audio.currentTime;
+  r.max=d;r.value=t;r.style.setProperty('--p',(t/d*100)+'%');$('#tCur').textContent=fmt(t);$('#tDur').textContent=fmt(d)}
+{const r=$('#seekR');
+ const upd=()=>{const d=+r.max||30;r.style.setProperty('--p',(r.value/d*100)+'%');$('#tCur').textContent=fmt(+r.value)};
+ r.addEventListener('pointerdown',()=>{seeking=true});
+ r.addEventListener('input',()=>{seeking=true;upd()});
+ r.addEventListener('change',()=>{audio._free=true;try{audio.currentTime=+r.value}catch(e){}seeking=false;if(audio.paused&&cur)play()});
+ r.addEventListener('pointerup',()=>{setTimeout(()=>{seeking=false},50)});
+ audio.addEventListener('loadedmetadata',()=>syncSeek());
+ addEventListener('keydown',e=>{if(!$('#deck').classList.contains('open')||e.target.tagName==='INPUT')return;
+   if(e.key==='.'){audio._free=true;audio.currentTime=Math.min((audio.duration||30)-.1,audio.currentTime+5)}if(e.key===','){audio._free=true;audio.currentTime=Math.max(0,audio.currentTime-5)}});}
 function syncPlay(){
   const f=document.querySelector('.card.front');if(f)f.classList.toggle('paused',audio.paused);
   $('#playIco').innerHTML=audio.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
 }
 function play(){if(!cur)return;rowAudio&&rowAudio.pause();
-  if(audio.dataset.id!=String(cur.id)){audio.src=cur.preview;audio.dataset.id=cur.id}
+  if(audio.dataset.id!=String(cur.id)){audio.src=cur.preview;audio.dataset.id=cur.id;audio._free=false;syncSeek(true)}
   audio.play().catch(()=>syncPlay());
 }
 function toggle(){if(!cur)return;audio.paused?play():audio.pause()}
